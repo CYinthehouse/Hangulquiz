@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Korean Pronunciation Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--retro-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,-2px 0 0 #000,2px 0 0 #000,0 -2px 0 #000,0 2px 0 #000;--neon-blue:#41c0ff;--neon-pink:#ff6b9d;--neon-green:#68d391;--neon-yellow:#ffd700;--neon-red:#ff6b6b;--card-bg:linear-gradient(180deg,#2a2a4a 0%,#222240 100%);--border-glow:#3a3a5a}
+html{height:100%;height:-webkit-fill-available}
+body{font-family:'Noto Sans','Noto Sans KR',sans-serif;background:url('https://cdn.shopify.com/s/files/1/0674/6747/7282/files/sky.png?v=1750990355') repeat;min-height:100vh;min-height:100dvh;color:#e0e0e0;overflow-x:hidden}
+.page{display:none;min-height:100vh;opacity:0;transition:opacity 0.4s ease}
+.page.active{display:flex;flex-direction:column;opacity:1}
+#startPage{justify-content:center;align-items:center;text-align:center;padding:40px 20px}
+.start-logo{font-size:100px;margin-bottom:30px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+.start-title{font-family:'Press Start 2P',cursive;font-size:24px;color:white;text-shadow:var(--retro-shadow);margin-bottom:50px;line-height:1.8}
+.start-btn{font-family:'Press Start 2P',cursive;font-size:16px;padding:22px 55px;background:linear-gradient(180deg,var(--neon-green) 0%,#38a169 100%);color:white;text-shadow:var(--retro-shadow);border:none;border-radius:12px;cursor:pointer;transition:all 0.3s ease;box-shadow:0 6px 0 rgba(0,0,0,0.4),0 10px 30px rgba(104,211,145,0.3)}
+.start-btn:hover{transform:translateY(-4px);box-shadow:0 10px 0 rgba(0,0,0,0.4),0 15px 40px rgba(104,211,145,0.4)}
+.start-btn:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(0,0,0,0.4)}
+#quizPage{flex-direction:column}
+.quiz-header{background:linear-gradient(135deg,#2a2a4a 0%,#1a1a2e 100%);border-bottom:4px solid var(--neon-blue);padding:15px 20px;position:sticky;top:0;z-index:100}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.question-counter,.score-display{font-family:'Press Start 2P',cursive;font-size:12px;text-shadow:var(--retro-shadow)}
+.question-counter{color:var(--neon-yellow)}
+.score-display{color:var(--neon-green)}
+.progress-container{background:rgba(0,0,0,0.4);border-radius:10px;padding:3px;border:2px solid var(--border-glow)}
+.progress-bar{height:12px;background:linear-gradient(90deg,var(--neon-blue) 0%,var(--neon-green) 100%);border-radius:8px;width:0%;transition:width 0.5s ease;box-shadow:0 0 15px rgba(65,192,255,0.5)}
+.question-container{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px;max-width:700px;margin:0 auto;width:100%}
+.question-card{background:var(--card-bg);border:2px solid var(--border-glow);border-radius:20px;padding:30px;position:relative;overflow:hidden;opacity:1;transform:translateX(0);transition:opacity 0.3s ease,transform 0.3s ease}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--neon-blue),var(--neon-pink),var(--neon-yellow))}
+.question-card.fade-out{opacity:0;transform:translateX(-30px)}
+.question-card.fade-in{animation:fadeIn 0.4s ease forwards}
+@keyframes fadeIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.question-text{font-size:24px;font-weight:600;color:white;margin-bottom:8px;text-align:center}
+.question-highlight{font-family:'Noto Sans KR',sans-serif;font-size:42px;font-weight:700;color:var(--neon-yellow);text-shadow:var(--retro-shadow);display:block;margin:15px 0;text-align:center}
+.question-context{font-size:22px;color:rgba(255,255,255,0.6);text-align:center;margin-bottom:25px}
+.question-context .word{color:var(--neon-blue);font-weight:600}
+.answers-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answer-option{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,0.3);border:2px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all 0.3s ease}
+.answer-option:hover:not(.disabled){border-color:var(--neon-blue);background:rgba(65,192,255,0.1);transform:translateY(-2px)}
+.answer-option.selected{border-color:var(--neon-blue);background:rgba(65,192,255,0.2);box-shadow:0 0 15px rgba(65,192,255,0.3)}
+.answer-option.correct{border-color:var(--neon-green)!important;background:rgba(104,211,145,0.2)!important;box-shadow:0 0 20px rgba(104,211,145,0.4)}
+.answer-option.wrong{border-color:var(--neon-red)!important;background:rgba(255,107,107,0.2)!important;box-shadow:0 0 20px rgba(255,107,107,0.4)}
+.answer-option.disabled{pointer-events:none}
+.answer-option.disabled:not(.correct):not(.wrong):not(.selected){opacity:0.5}
+.answer-letter{font-family:'Press Start 2P',cursive;font-size:11px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--neon-blue),#0099dd);color:white;text-shadow:var(--retro-shadow);border-radius:8px;flex-shrink:0}
+.answer-option:nth-child(2) .answer-letter{background:linear-gradient(135deg,var(--neon-pink),#dd4477)}
+.answer-option:nth-child(3) .answer-letter{background:linear-gradient(135deg,var(--neon-green),#38a169)}
+.answer-option:nth-child(4) .answer-letter{background:linear-gradient(135deg,var(--neon-yellow),#dd9900)}
+.audio-btn{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);border:2px solid rgba(255,255,255,0.3);color:white;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.3s ease;flex-shrink:0}
+.audio-btn:hover{transform:scale(1.1);box-shadow:0 0 20px rgba(102,126,234,0.5)}
+.audio-btn.playing{animation:pulse-audio 1s infinite;background:linear-gradient(135deg,var(--neon-green),#38a169)}
+@keyframes pulse-audio{0%,100%{box-shadow:0 0 0 0 rgba(104,211,145,0.5)}50%{box-shadow:0 0 0 12px rgba(104,211,145,0)}}
+.answer-text{font-family:'Press Start 2P',cursive;font-size:14px;color:white;text-shadow:var(--retro-shadow)}
+.result-icon{font-size:20px;flex-shrink:0;display:none}
+.answer-option.correct .result-icon,.answer-option.wrong .result-icon{display:block}
+.nav-buttons{display:flex;justify-content:center;gap:15px;padding:20px;background:linear-gradient(to top,rgba(26,26,46,0.95) 0%,transparent 100%);position:sticky;bottom:0}
+.nav-btn{font-family:'Press Start 2P',cursive;font-size:12px;padding:16px 30px;border:none;border-radius:10px;cursor:pointer;transition:all 0.3s ease;box-shadow:0 5px 0 rgba(0,0,0,0.3)}
+.nav-btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 8px 0 rgba(0,0,0,0.3)}
+.nav-btn:disabled{opacity:0.4;cursor:not-allowed}
+.nav-btn.next-btn{background:linear-gradient(180deg,var(--neon-blue) 0%,#0099dd 100%);color:white;text-shadow:var(--retro-shadow)}
+.nav-btn.finish-btn{background:linear-gradient(180deg,var(--neon-green) 0%,#38a169 100%);color:white;text-shadow:var(--retro-shadow)}
+.feedback-message{text-align:center;margin-top:20px;padding:15px;border-radius:10px;font-size:16px;font-weight:600;display:none}
+.feedback-message.correct{display:block;background:rgba(104,211,145,0.2);border:2px solid var(--neon-green);color:var(--neon-green)}
+.feedback-message.wrong{display:block;background:rgba(255,107,107,0.2);border:2px solid var(--neon-red);color:var(--neon-red)}
+#resultsPage{justify-content:center;align-items:center;text-align:center;padding:40px 20px}
+.results-card{background:var(--card-bg);border:3px solid var(--neon-yellow);border-radius:20px;padding:40px 30px;max-width:500px;width:100%;box-shadow:0 0 50px rgba(255,215,0,0.2);animation:popIn 0.6s ease}
+@keyframes popIn{0%{transform:scale(0.8);opacity:0}50%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.results-emoji{font-size:80px;margin-bottom:20px;animation:bounce 1s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.results-title{font-family:'Press Start 2P',cursive;font-size:18px;color:white;text-shadow:var(--retro-shadow);margin-bottom:25px;line-height:1.5}
+.results-score{font-family:'Press Start 2P',cursive;font-size:48px;color:var(--neon-green);text-shadow:var(--retro-shadow),0 0 30px rgba(104,211,145,0.5);margin-bottom:10px}
+.results-percentage{font-family:'Press Start 2P',cursive;font-size:20px;color:var(--neon-yellow);text-shadow:var(--retro-shadow);margin-bottom:25px}
+.results-message{font-size:16px;color:#b0b0c0;margin-bottom:30px;line-height:1.8}
+.results-stats{display:flex;justify-content:center;gap:40px;margin-bottom:30px;padding:20px;background:rgba(0,0,0,0.3);border-radius:12px}
+.results-stat-number{font-family:'Press Start 2P',cursive;font-size:24px;display:block;margin-bottom:5px}
+.results-stat-number.correct-num{color:var(--neon-green);text-shadow:var(--retro-shadow)}
+.results-stat-number.wrong-num{color:var(--neon-red);text-shadow:var(--retro-shadow)}
+.results-stat-label{font-size:11px;color:rgba(255,255,255,0.7)}
+.retry-btn{font-family:'Press Start 2P',cursive;font-size:14px;padding:18px 40px;background:linear-gradient(180deg,var(--neon-pink) 0%,#dd4477 100%);color:white;text-shadow:var(--retro-shadow);border:none;border-radius:10px;cursor:pointer;transition:all 0.3s ease;box-shadow:0 6px 0 rgba(0,0,0,0.4),0 10px 30px rgba(255,107,157,0.3)}
+.retry-btn:hover{transform:translateY(-4px);box-shadow:0 10px 0 rgba(0,0,0,0.4),0 15px 40px rgba(255,107,157,0.4)}
+@media(max-width:768px){.start-title{font-size:18px}.start-btn{font-size:14px;padding:18px 40px}.question-counter,.score-display{font-size:10px}.question-text{font-size:20px}.question-highlight{font-size:36px}.question-context{font-size:18px}.answers-grid{grid-template-columns:1fr}.answer-letter{width:32px;height:32px;font-size:10px}.audio-btn{width:36px;height:36px;font-size:14px}.answer-text{font-size:12px}.nav-btn{font-size:10px;padding:14px 24px}.results-title{font-size:14px}.results-score{font-size:36px}.retry-btn{font-size:12px;padding:16px 35px}}
+@media(max-width:380px){.start-title{font-size:14px}.start-logo{font-size:70px}.question-highlight{font-size:32px}.question-text{font-size:18px}.question-context{font-size:16px}.answer-text{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="page active" id="startPage">
+  <div class="start-logo">🎧</div>
+  <h1 class="start-title">Korean Pronunciation Quiz</h1>
+  <button class="start-btn" onclick="startQuiz()">START QUIZ</button>
+</div>
+<div class="page" id="quizPage">
+  <header class="quiz-header">
+    <div class="header-top">
+      <div class="question-counter">Q<span id="currentQuestion">1</span>/20</div>
+      <div class="score-display">Score: <span id="currentScore">0</span></div>
+    </div>
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+  </header>
+  <div class="question-container">
+    <div class="question-card" id="questionCard">
+      <p class="question-text" id="questionText">Loading...</p>
+      <span class="question-highlight" id="questionHighlight"></span>
+      <p class="question-context" id="questionContext"></p>
+      <div class="answers-grid" id="answersGrid"></div>
+      <div class="feedback-message" id="feedbackMessage"></div>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="nav-btn next-btn" id="nextBtn" onclick="nextQuestion()" disabled>NEXT →</button>
+  </div>
+</div>
+<div class="page" id="resultsPage">
+  <div class="results-card">
+    <div class="results-emoji" id="resultsEmoji">🎉</div>
+    <h2 class="results-title">QUIZ COMPLETE!</h2>
+    <div class="results-score" id="finalScore">0/20</div>
+    <div class="results-percentage" id="finalPercentage">0%</div>
+    <p class="results-message" id="resultsMessage">Great job!</p>
+    <div class="results-stats">
+      <div class="results-stat"><span class="results-stat-number correct-num" id="correctCount">0</span><span class="results-stat-label">Correct</span></div>
+      <div class="results-stat"><span class="results-stat-number wrong-num" id="wrongCount">0</span><span class="results-stat-label">Wrong</span></div>
+    </div>
+    <button class="retry-btn" onclick="retryQuiz()">TRY AGAIN</button>
+  </div>
+</div>
+<script>
+const B="https://cdn.shopify.com/s/files/1/0674/6747/7282/files/";
+const quizData=[
+{id:1,questionText:"What does",highlight:"가",context:"sound like in <span class='word'>가방</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ka.MP3?v=1769903428",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ga_CORRECT.MP3?v=1769903428",correct:true},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ga_english_bad.MP3?v=1769903428",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/kka.MP3?v=1769903428",correct:false}]},
+{id:2,questionText:"What does",highlight:"사",context:"sound like in <span class='word'>사과</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/shyo.MP3?v=1769903485",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ssa.MP3?v=1769903485",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/sa_CORREC.MP3?v=1769903485",correct:true},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/shi.MP3?v=1769903485",correct:false}]},
+{id:3,questionText:"What does",highlight:"모",context:"sound like in <span class='word'>모자</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/bo.MP3?v=1769903574",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/moe_english.MP3?v=1769903574",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/no.MP3?v=1769903574",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/mo_CORRECT.MP3?v=1769903574",correct:true}]},
+{id:4,questionText:"What does",highlight:"코",context:"sound like in <span class='word'>코끼리</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/kkeo.MP3?v=1769903616",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/geo.MP3?v=1769903616",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ko_CORRECT.MP3?v=1769903616",correct:true},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/go.MP3?v=1769903616",correct:false}]},
+{id:5,questionText:"What does",highlight:"나",context:"sound like in <span class='word'>나무</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ma.MP3?v=1769903654",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/na_CORRECT.MP3?v=1769903654",correct:true},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ma_wrong.MP3?v=1769903654",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/na_english.MP3?v=1769903654",correct:false}]},
+{id:6,questionText:"What does",highlight:"싸",context:"sound like in <span class='word'>싸다</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ssa_CORRECT.MP3?v=1769903699",correct:true},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ssae.MP3?v=1769903699",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/sa.MP3?v=1769903699",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/sseo.MP3?v=1769903699",correct:false}]},
+{id:7,questionText:"What does",highlight:"도",context:"sound like in <span class='word'>도서관</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/dough.MP3?v=1769903809",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ddo.MP3?v=1769903810",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/to.MP3?v=1769903810",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/do_CORRECT.MP3?v=1769903810",correct:true}]},
+{id:8,questionText:"What does",highlight:"토",context:"sound like in <span class='word'>토끼</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/teo.MP3?v=1769903854",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/to_CORRECT.MP3?v=1769903854",correct:true},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ddeo.MP3?v=1769903854",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/do.MP3?v=1769903854",correct:false}]},
+{id:9,questionText:"What does",highlight:"뽀",context:"sound like in <span class='word'>뽀뽀</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/po.MP3?v=1769904856",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/bo_458bc73d-973f-48b3-b0f8-76cbb4590db5.MP3?v=1769904856",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/bbo_CORRECT.MP3?v=1769904856",correct:true},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/pu.MP3?v=1769904856",correct:false}]},
+{id:10,questionText:"What does",highlight:"파",context:"sound like in <span class='word'>파리</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ta.MP3?v=1769905641",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ba.MP3?v=1769905641",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ppa.MP3?v=1769905641",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/pa_CORRECT.MP3?v=1769905641",correct:true}]},
+{id:11,questionText:"What does",highlight:"보",context:"sound like in <span class='word'>보리</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/mbo.MP3?v=1769905738",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/bo_CORRECT.MP3?v=1769905738",correct:true},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/bu.MP3?v=1769905738",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/bbo.MP3?v=1769905738",correct:false}]},
+{id:12,questionText:"What does",highlight:"라",context:"sound like in <span class='word'>라디오</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/la.MP3?v=1769905775",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/na.MP3?v=1769905775",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ra_CORRECT.MP3?v=1769905775",correct:true},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/lla.MP3?v=1769905775",correct:false}]},
+{id:13,questionText:"What does",highlight:"자",context:"sound like in <span class='word'>자전거</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/jja.MP3?v=1769905815",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/cha.MP3?v=1769905815",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/jeo.MP3?v=1769905815",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ja_CORRECT.MP3?v=1769905815",correct:true}]},
+{id:14,questionText:"What does",highlight:"초",context:"sound like in <span class='word'>초콜릿</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/cho_CORRECT.MP3?v=1769905844",correct:true},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/jo.MP3?v=1769905844",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/cheo.MP3?v=1769905844",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/jeo_ecb3dd18-37e9-4c79-9e46-04d2c5ebe260.MP3?v=1769905844",correct:false}]},
+{id:15,questionText:"What does",highlight:"아",context:"sound like in <span class='word'>아이</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ha.MP3?v=1769905878",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/eo.MP3?v=1769905878",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ah_CORRECT.MP3?v=1769905878",correct:true},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/nga.MP3?v=1769905878",correct:false}]},
+{id:16,questionText:"What does",highlight:"하",context:"sound like in <span class='word'>하늘</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/hee.MP3?v=1769905914",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ha_CORRECT.MP3?v=1769905914",correct:true},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ah.MP3?v=1769905914",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/heo.MP3?v=1769905914",correct:false}]},
+{id:17,questionText:"What does",highlight:"까",context:"sound like in <span class='word'>까치</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ga.MP3?v=1769905941",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/jja_6c52e103-f4af-4aa0-89d1-32a59c9c1222.MP3?v=1769905941",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/kka_CORRECT.MP3?v=1769905941",correct:true},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ka_127b3722-2ddb-4c48-8923-822ae2259439.MP3?v=1769905941",correct:false}]},
+{id:18,questionText:"What does",highlight:"따",context:"sound like in <span class='word'>따다</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/nda.MP3?v=1769905980",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ta_c52c29b8-54e6-435d-83d5-807675b74256.MP3?v=1769905980",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/da.MP3?v=1769905980",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/dda_CORRECT.MP3?v=1769905980",correct:true}]},
+{id:19,questionText:"What does",highlight:"짜",context:"sound like in <span class='word'>짜다</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/cha_d45d8cf5-e998-421a-b437-576cd64de0fc.MP3?v=1769906010",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/jja_CORRECT.MP3?v=1769906011",correct:true},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ssa_8115684d-bc5f-4ddb-9f67-23b158bd0ce4.MP3?v=1769906010",correct:false},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ja.MP3?v=1769906010",correct:false}]},
+{id:20,questionText:"What does",highlight:"ㄹㄹ",context:"sound like in <span class='word'>달라요</span>?",answers:[{text:"1",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ra.MP3?v=1769906040",correct:false},{text:"2",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/na_c3b2d3ad-6ecb-4c07-afdd-025f3142e5ed.MP3?v=1769906040",correct:false},{text:"3",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/rra_CORRECT.MP3?v=1769906040",correct:true},{text:"4",audio:"https://cdn.shopify.com/s/files/1/0674/6747/7282/files/ma_f78f3cc1-3085-4b13-8a4b-21edbacba98f.MP3?v=1769906040",correct:false}]}
+];
+let currentQuestionIndex=0,score=0,answered=false,currentAudio=null,userAnswers=[];
+function shuffleArray(array){const shuffled=[...array];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}return shuffled}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>{p.style.opacity='0';setTimeout(()=>p.classList.remove('active'),300)});setTimeout(()=>{const t=document.getElementById(id);t.classList.add('active');setTimeout(()=>t.style.opacity='1',50)},350)}
+function startQuiz(){currentQuestionIndex=0;score=0;answered=false;userAnswers=[];document.getElementById('currentScore').textContent='0';showPage('quizPage');setTimeout(()=>loadQuestion(false),400)}
+function loadQuestion(animate=true){const q=quizData[currentQuestionIndex],card=document.getElementById('questionCard');if(animate){card.classList.add('fade-out');card.classList.remove('fade-in');setTimeout(()=>{updateQuestionContent(q);card.classList.remove('fade-out');card.classList.add('fade-in')},300)}else{updateQuestionContent(q);card.classList.add('fade-in')}}
+function updateQuestionContent(q){answered=false;document.getElementById('currentQuestion').textContent=currentQuestionIndex+1;document.getElementById('progressBar').style.width=((currentQuestionIndex)/quizData.length*100)+'%';document.getElementById('questionText').textContent=q.questionText;document.getElementById('questionHighlight').textContent=q.highlight;document.getElementById('questionContext').innerHTML=q.context;const btn=document.getElementById('nextBtn');btn.textContent=currentQuestionIndex===quizData.length-1?'FINISH':'NEXT →';btn.className='nav-btn '+(currentQuestionIndex===quizData.length-1?'finish-btn':'next-btn');btn.disabled=true;document.getElementById('feedbackMessage').className='feedback-message';const shuffledAnswers=shuffleArray(q.answers);document.getElementById('answersGrid').innerHTML=shuffledAnswers.map((a,i)=>`<div class="answer-option" data-index="${i}" data-correct="${a.correct}" onclick="selectAnswer(${i})"><span class="answer-letter">${i+1}</span><button class="audio-btn" onclick="playAudio(event,'${a.audio}',this)">🔊</button><div class="answer-content"><span class="answer-text">${i+1}</span></div><span class="result-icon"></span></div>`).join('')}
+function playAudio(e,url,btn){e.stopPropagation();if(currentAudio){currentAudio.pause();document.querySelectorAll('.audio-btn.playing').forEach(b=>b.classList.remove('playing'))}currentAudio=new Audio(url);btn.classList.add('playing');currentAudio.play().catch(()=>btn.classList.remove('playing'));currentAudio.onended=()=>btn.classList.remove('playing')}
+function selectAnswer(i){if(answered)return;answered=true;const opts=document.querySelectorAll('.answer-option'),sel=document.querySelector(`[data-index="${i}"]`),correct=sel.dataset.correct==='true';userAnswers.push({question:currentQuestionIndex+1,selected:i+1,correct:correct});opts.forEach(o=>{o.classList.add('disabled');if(o.dataset.correct==='true'){o.classList.add('correct');o.querySelector('.result-icon').textContent='✅'}});sel.classList.add('selected');if(!correct){sel.classList.add('wrong');sel.querySelector('.result-icon').textContent='❌'}if(correct){score++;document.getElementById('currentScore').textContent=score}const fb=document.getElementById('feedbackMessage');fb.className='feedback-message '+(correct?'correct':'wrong');fb.textContent=correct?'✨ Correct! 잘했어요!':'❌ Incorrect!';document.getElementById('nextBtn').disabled=false}
+function nextQuestion(){if(currentQuestionIndex<quizData.length-1){currentQuestionIndex++;loadQuestion(true)}else{showResults()}}
+function showResults(){const total=quizData.length,pct=Math.round((score/total)*100);const studentName=prompt('Enter your name to see your results:');if(!studentName||studentName.trim()===''){alert('Please enter your name to continue.');return showResults()}submitToGoogleSheets(studentName.trim(),score,pct,userAnswers);document.getElementById('finalScore').textContent=score+'/'+total;document.getElementById('finalPercentage').textContent=pct+'%';document.getElementById('correctCount').textContent=score;document.getElementById('wrongCount').textContent=total-score;let emoji,msg;if(pct===100){emoji='🏆';msg='PERFECT! Your Korean pronunciation recognition is flawless! 대단해요!'}else if(pct>=80){emoji='🌟';msg='Excellent! You have a great ear for Korean sounds! 잘했어요!'}else if(pct>=60){emoji='👍';msg='Good job! Keep practicing those sounds! 화이팅!'}else if(pct>=40){emoji='📚';msg='Nice effort! Focus on the tense consonants (ㄲ, ㄸ, ㅃ, ㅆ, ㅉ) 힘내세요!'}else{emoji='💪';msg="Don't give up! Listen carefully to the differences! 포기하지 마세요!"}document.getElementById('resultsEmoji').textContent=emoji;document.getElementById('resultsMessage').textContent=msg;document.getElementById('progressBar').style.width='100%';showPage('resultsPage')}
+const GOOGLE_SHEETS_URL='https://script.google.com/macros/s/AKfycbyr5djb910IK-fh28PKKgtC6rMoQE6DJ9LccBwylUHczZgyYn9gLcaFwp4Dr8Yuqzsh3w/exec';
+function submitToGoogleSheets(name,score,percentage,answers){const data={studentName:name,score:score,percentage:percentage+'%',answers:answers};fetch(GOOGLE_SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(()=>console.log('Results submitted')).catch(err=>console.error('Submit error:',err))}
+function retryQuiz(){showPage('startPage')}
+</script>
+</body>
+</html>
